@@ -7,7 +7,7 @@
 | 实验 | 输入 → 输出 | 入口与结果 |
 |---|---|---|
 | 圆环光束整形 | 高斯光 → 指定半径的圆环 | 运行 [圆环训练](beam_shaping/train.py)，再用 [SciPy 传播复算](beam_shaping/replay_optics.py) 检查采样对结果的影响。 |
-| 固定剪影投影 | 高斯光 → Bad Apple 人物和苹果 | 运行 [剪影训练](silhouette_shaping/train.py)。[目标图](silhouette_shaping/target.jpg) 放在脚本旁；默认让黑色剪影发亮。 |
+| 固定剪影投影 | 高斯光 → 博丽灵梦和苹果 | 运行 [剪影训练](silhouette_shaping/train.py)。[目标图](silhouette_shaping/target.jpg) 放在脚本旁；默认让黑色剪影发亮。 |
 | MNIST 分类 | 手写数字 → 十个探测区中能量最大的类别 | 在 `0-9classifier` 目录运行 [训练脚本](0-9classifier/train.py)，首次按需下载 MNIST。把照片放入 `test/`，运行 [照片识别](0-9classifier/predict_photos.py)，读取 `photo_results/` 中的预测。 |
 | MNIST 全息图重建与几何图形测试 | 同轴全息图 → 数字或几何图形的重建图像 | [训练脚本](holography_mnist/train.py) 使用 50,000 张训练图；[几何图形测试](holography_mnist/test_shapes.py) 加载已有权重直接前向传播。参见[参数与使用说明](holography_mnist/README.md)。 |
 | 模 97 加法 | 两个光点编码整数 → 97 个可能的和 | [训练脚本](mod97_grokking/train.py) 自行生成 9,409 个有序数对，按约 50% / 25% / 25% 划分训练、验证、测试集。[独立数据生成器](mod97_grokking/generate_data.py) 可另外导出样本。 |
