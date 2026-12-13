@@ -1,0 +1,5 @@
+/UI/*.exe
+/UI/*.dll
+/compute_doe.exe
+*_DOE/
+*_DOE_[0-9]*/
