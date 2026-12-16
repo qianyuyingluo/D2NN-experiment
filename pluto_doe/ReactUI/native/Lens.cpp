@@ -9,7 +9,8 @@
 extern "C" __declspec(dllexport) int __cdecl Focus(const BYTE* base, int n,
     int digital, double wavelengthNm, double focalMm, int levels,
     BYTE* output, BYTE* intensity) noexcept {
-    if(!base || !output || !intensity || n<2 || n>512 || (n!=200 && (n&(n-1))) ||
+    // The 200 px DOE combined with P16/P32 needs a 400/800 px Fourier grid.
+    if(!base || !output || !intensity || n<2 || (n!=400 && n!=800 && (n>512 || (n!=200 && (n&(n-1))))) ||
        !(wavelengthNm>=380 && wavelengthNm<=1100 && focalMm>=50 && focalMm<=5000) ||
        (levels!=32 && levels!=128 && levels!=256)) return 1;
     try {

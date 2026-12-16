@@ -1,6 +1,6 @@
 # PLUTO 相位生成器
 
-[下载 Windows x64 便携包](https://github.com/qianyuyingluo/D2NN-experiment/raw/refs/heads/main/pluto_doe/PLUTO_React.zip) · [操作说明](ReactUI/README.txt) · [算法与开发说明](ReactUI/DEVELOPMENT.md) · [测试数据](validation/)
+[下载单文件 EXE](https://github.com/qianyuyingluo/D2NN-experiment/raw/refs/heads/main/pluto_doe/PLUTO_Standalone.exe) · [下载 Windows x64 便携包](https://github.com/qianyuyingluo/D2NN-experiment/raw/refs/heads/main/pluto_doe/PLUTO_React.zip) · [操作说明](ReactUI/README.txt) · [算法与开发说明](ReactUI/DEVELOPMENT.md) · [测试数据](validation/)
 
 导入目标强度图，生成适合 **1920 × 1080、8 μm 像元**的相位图。可以切换无透镜、实体透镜和数字透镜，拖动光屏观察离焦变化。总屏距最大 25 m，正方形光屏边长可调范围为 1–100 cm。
 
@@ -8,14 +8,25 @@
 
 ## 直接运行
 
-1. 将 [PLUTO_React.zip](PLUTO_React.zip) 完整解压到可写目录，保留所有 DLL，双击 `PLUTO_React.exe`。运行环境为 Windows x64、.NET Framework 4.8 和 Microsoft Edge WebView2 Runtime。光屏预览需要支持 Direct3D 11 功能级别 11.0 的显卡。
+1. 直接双击 `PLUTO_Standalone.exe`，程序会把依赖解压到 `%LOCALAPPDATA%\PLUTOPhase\Portable` 并校验文件。也可将 [PLUTO_React.zip](PLUTO_React.zip) 完整解压到可写目录，保留所有 DLL，双击 `PLUTO_React.exe`。运行环境为 Windows x64、.NET Framework 4.8 和 Microsoft Edge WebView2 Runtime。光屏预览需要支持 Direct3D 11 功能级别 11.0 的显卡。
 2. 选择「载入示例」中的四圆环，或拖入自己的目标图后点「生成相位」。默认自动周期、128 级相位、随机种子 42。程序将过大的输入等比缩小到长边不超过 400 像素。
 3. 试选「数字透镜」，设波长 532 nm、焦距 750 mm，点「回焦面」。拖动光屏或调整边长，观察光强如何变化。
 4. 「保存相位 PNG」输出 1920 × 1080 的 8 位灰度图。「导出全部」还包含实际目标图、相位单元、傅里叶预览、参数和计算成功时的光屏强度图。
 
-已有相位 PNG 应按设备要求逐像素显示。导入目标图的入口会把相位条纹当作新的强度目标。数字透镜模式已把透镜写入整屏相位，实体透镜模式保留基础相位。调整屏距和边长只更新光屏预览。
+已有相位 PNG 应按设备要求逐像素显示。导入目标图的入口会把相位条纹当作新的强度目标。数字透镜模式已把透镜写入整屏相位，实体透镜模式不写入透镜相位。调整屏距和边长只更新光屏预览。
 
-便携包 SHA-256 为 `1065944163dd7c9b63b620bd43e65e31fba18e78757b0dd438e9098f78a06a2b`。
+## 闪耀光栅
+
+在光屏边长右侧选择水平光栅。默认关闭。P2 为双向二值光栅，P4、P8、P16、P32 可选正向和反向。切换时复用原始 DOE，光栅只写入整屏相位。输出 PNG 可直接逐像素上屏。
+
+以 532 nm、焦距 240 mm 的数字透镜为例，P2 主像中心预计在两侧各约 7.98 mm，建议光屏边长至少 2 cm。P4、P8、P16、P32 的偏移分别约为 3.99、2.00、1.00 和 0.50 mm。P2 在采样带宽边缘，预览可能截断。使用 200 像素平铺时，P16 和 P32 的傅里叶预览分别使用 400 和 800 点网格。
+
+## 下载校验
+
+| 文件 | SHA-256 |
+|---|---|
+| PLUTO_Standalone.exe | `c281d8670376be0d60ae18a43a1301cbe3f82ce5bcd822e9eac9e62df14671e6` |
+| PLUTO_React.zip | `14edce5f6a5defa3a327a362733ad394c83683c14627b30eb3c29087bb6cb39b` |
 
 ## 计算与验证
 
@@ -41,6 +52,8 @@ pwsh -NoProfile -File .\build.ps1
 ```
 
 构建脚本先编译生成核心和用于回归对照的 WPF 界面，再编译 React、WebView2 宿主和原生计算模块。保留 `UI/`、`ReactUI/`、`targets/` 的相对位置。桌面程序通过宿主调用本地 DLL，单独打开 HTML 无法生成相位。
+
+完成首次构建后，在 `ReactUI` 下运行 `npm run dev` 启动开发窗口，或运行 `npm run dev -- --smoke` 检查首帧。运行 `./ReactUI/package-single.ps1` 会从 app 目录重新生成单文件 EXE，覆盖本地同名文件。
 
 如需运行界面、导出和角谱数值测试，请在有图形桌面的 Windows 环境中安装 Python 3 及下列依赖。测试会打开独立的程序实例，结果保存在 `ReactUI/check/trial-*`。
 

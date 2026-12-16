@@ -6,7 +6,7 @@ using Microsoft.Web.WebView2.Core;
 sealed partial class Host {
     int bundleNo;
     string TestPath(bool all) {
-        var cases=new[]{"rings","far","farWide","smallSide","wideSide","before","after","focus","physical","digital","digBefore","restore","portrait","p200","large","inv","digital200"};
+        var cases=new[]{"rings","far","farWide","smallSide","wideSide","before","after","focus","physical","digital","digBefore","restore","portrait","p200","large","inv","digital200","p4plus","p4minus","p2both","p8plus","p8minus","p16plus","p16minus","p32plus","p32minus","blazeOff","p4physical","p4free","p32free"};
         return Path.Combine(startup,all?cases[bundleNo++]:"saved.png");
     }
     void Fail(string reason){

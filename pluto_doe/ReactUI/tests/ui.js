@@ -104,6 +104,10 @@
     await bundle()
     await click('#mode-digital');await ready()
     await set('#focal-range',100);await wait(()=>$('.warning'));await ready()
+    for(const id of ['screen-range','screen-size','focal-range']){
+      const s=getComputedStyle($('#'+id))
+      if(!s.backgroundImage.includes('linear-gradient')||s.height!=='6px')throw Error('slider style '+id)
+    }
     for(const f of [230,300,510,655,768,880]){
       const slider=$('#focal-range')
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(slider,f)
@@ -169,6 +173,13 @@
     await set('#period',200);await set('#levels',32)
     await click('#mode-digital')
     await set('#wave',633);await click('#generate');await bundle()
+    await click('nav button:first-child');await ready()
+    for(const v of [4,-4,2,8,-8,16,-16,32,-32,0]){
+      await set('#blaze',v);await ready();await bundle()
+    }
+    await click('#mode-physical');await ready();await set('#blaze',4);await ready();await bundle()
+    await click('#mode-none');await ready();await bundle()
+    await set('#blaze',32);await ready();await bundle()
     await click('.help');await wait(()=>$('dialog[open]'))
     window.testStage='done'
   }catch(e){window.testStage='error '+e.message+' '+e.stack}

@@ -1,9 +1,10 @@
 import React,{useState,useEffect} from 'react'
 import {Route,TriangleAlert} from 'lucide-react'
 import './optics.css'
+import {RangeSlider} from './range-slider'
 
 const maxDistance=25000
-export const defaultOptics={lens:'none',wavelength:532,focal:500,gap:500,linked:true,post:null,freeZ:1000,wide:false,logScale:false,sideMm:null}
+export const defaultOptics={blaze:0,lens:'none',wavelength:532,focal:500,gap:500,linked:true,post:null,freeZ:1000,wide:false,logScale:false,sideMm:null}
 export function settings(o){
   const free=o.lens==='none'
   const gap=o.lens==='physical'?(o.linked?o.focal:o.gap):0
@@ -12,9 +13,15 @@ export function settings(o){
   // Match the original webpage. The propagation length includes the front gap.
   const sideMm=o.sideMm??(70+Math.max(0,gap+distance-3000)/50)
   return {lens:o.lens,wavelength:o.wavelength,focal:free?0:o.focal,
-    gap,distance,logScale:o.logScale,autoSide,sideMm}
+    gap,distance,blaze:o.blaze,logScale:o.logScale,autoSide,sideMm}
 }
+const blazeLabel=v=>v===2?'P2 双向':'P'+Math.abs(v)+(v>0?' 正向':' 反向')
 export function viewHint(o,tab,n,fallback){
+  if(o.blaze){
+    if(tab===1)return '基础 DOE 单元 · 不含光栅与透镜'
+    if(tab===2)return '已写入 '+blazeLabel(o.blaze)+' 光栅'+(o.lens==='digital'?'和数字透镜':o.lens==='physical'?' · 需外置实体透镜':'')
+    return '含光栅 · 单个频谱周期，边缘会折返'
+  }
   if(o.lens==='none')return fallback
   if(tab===1)return '基础 DOE 单元 · 不含透镜'
   if(tab===2)return o.lens==='digital'?'已写入数字透镜 · 请勿再加实体透镜':'仅含 DOE · 需外置实体透镜'
@@ -151,7 +158,7 @@ export function Optics({config,change,disabled,image,showScreen}){
     <fieldset className="opt-controls screen-controls" disabled={disabled}>
       {free&&<NumberField id="wave" label="波长" value={o.wavelength} min={380} max={1100} unit="nm" onChange={wavelength=>update({wavelength})}/>}
       <NumberField id="screen-z" label={real?'镜后距':'屏距'} value={o.distance} min={0} max={maxZ} unit="mm" onChange={setZ}/>
-      <input id="screen-range" type="range" min="0" max={range} step="1" value={o.distance} aria-label="光屏位置" onChange={e=>setZ(+e.target.value)}/>
+      <RangeSlider id="screen-range" min="0" max={range} step="1" value={o.distance} aria-label="光屏位置" onChange={e=>setZ(+e.target.value)}/>
       {!free&&<span className="defocus">{o.distance===o.focal?'在焦面':(o.distance>o.focal?'焦后 ':'焦前 ')+Math.abs(o.distance-o.focal)+' mm'}</span>}
       <button id="range-limit" title={wide?'切回近距离量程':'将总屏距量程扩展到 25 m'} aria-pressed={wide} onClick={()=>{
         if(wide&&o.distance>near)setZ(near)
@@ -161,17 +168,24 @@ export function Optics({config,change,disabled,image,showScreen}){
     </fieldset>
     <fieldset className="opt-controls size-controls" disabled={disabled}>
       <label htmlFor="screen-size">光屏边长</label>
-      <input id="screen-size" type="range" min="1" max="100" step="0.1" value={o.sideMm/10}
+      <RangeSlider id="screen-size" aria-label="光屏边长" min="1" max="100" step="0.1" value={o.sideMm/10}
         aria-valuetext={(o.sideMm/10).toFixed(1)+' cm'}
         onChange={e=>{showScreen();update({sideMm:Math.round(+e.target.value*10)})}}/>
       <output htmlFor="screen-size">{(o.sideMm/10).toFixed(1)} cm</output>
       <button id="auto-size" aria-pressed={o.autoSide} title="恢复按总屏距自动调整边长"
         onClick={()=>{showScreen();update({sideMm:null})}}>自动</button>
+      <label className="blaze-label" htmlFor="blaze">闪耀光栅</label>
+      <select id="blaze" value={o.blaze} data-active={!!o.blaze}
+        title="沿水平方向叠加，P 后的数字为每周期像素数。周期越长，偏移越小。"
+        onChange={e=>update({blaze:Number(e.target.value)})}>
+        <option value="0">关闭</option>
+        {[2,4,-4,8,-8,16,-16,32,-32].map(v=><option key={v} value={v}>{blazeLabel(v)}</option>)}
+      </select>
     </fieldset>
     {!free&&<fieldset className="opt-controls" disabled={disabled}>
       <NumberField id="wave" label="波长" value={o.wavelength} min={380} max={1100} unit="nm" onChange={wavelength=>update({wavelength})}/>
       <NumberField id="focal" label="焦距" value={o.focal} min={50} max={5000} unit="mm" onChange={focal=>update({focal})}/>
-      <input id="focal-range" aria-label="拖动调节焦距" type="range" min="50" max="5000" step="1" value={o.focal}
+      <RangeSlider id="focal-range" aria-label="拖动调节焦距" min="50" max="5000" step="1" value={o.focal}
         onChange={e=>update({focal:+e.target.value})}/>
       {real?<><label className="link-gap"><input type="checkbox" id="linked" checked={config.linked} onChange={()=>update({linked:!config.linked,gap:o.gap})}/>前距 = f</label>
         {!config.linked&&<NumberField id="gap" label="前距" value={o.gap} min={1} max={5000} unit="mm" onChange={gap=>update({gap})}/>}</>:

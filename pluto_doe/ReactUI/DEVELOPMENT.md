@@ -1,5 +1,13 @@
 # PLUTO React 桌面版
 
+## 本地开发
+
+在 ReactUI 目录运行 `npm run dev`。脚本使用 Vite 在 127.0.0.1 启动开发服务，并自动打开带原生计算接口的 WebView2 窗口。保存 CSS 后实时更新，修改 JSX 时可能整页刷新。关闭开发窗口或按 Ctrl+C 退出。修改 C++ 或 Host.cs 后重新启动命令。开发文件写入 .dev，发布目录 app 不受影响。
+
+本机需要 Node.js、可从 PATH 调用的 MinGW-w64 g++、.NET Framework 4.8 和 WebView2。新副本请先在上一级 pluto_doe 目录运行 `./build.ps1`，再返回 ReactUI。已有 app 目录中的 WebView2 DLL 也可直接使用。运行 `npm run dev -- --smoke` 可加载四环示例并验证首帧 512 × 512 角谱图，随后自动退出。
+
+## 计算与发布
+
 总距离上限为 25000 mm，实体透镜模式对最后一段扣除前距。src/Optics.jsx 使用毫米保存手动光屏边长，为空时与网页相同，按总屏距自动计算。AngularScreen 接口接收实际取样边长，返回数值传播窗口边长。两者分别写入 screen_width_mm 和 angular_span_mm。仅改变边长时保留 c 中的 4096² 复场，用两次一维面积加权将强度投影到 512² 检测器，超过计算域的部分按零处理。tests/spectrum.py 使用独立稀疏矩阵验证该投影。
 
 光屏传播模块为 native/Angular.cpp，包含 Direct3D 11 计算着色器。以整屏实际输出为入射相位，居中补零。4096 点行变换后转置再行变换，频谱保持转置布局，径向传递函数不受转置影响。原频谱只在相位或光路参数变化时重建。移动屏距时传输新的 512 × 512 光强帧，跳过排队的过时距离。显示轴向与原 IFTA 一致。

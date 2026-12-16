@@ -128,7 +128,8 @@ function Help({close}){
     <p><strong>计算参数</strong>自动周期取不小于目标长边 1.2 倍的最小 2 的幂。输入长边最多 400 px，手动指定更小周期时会等比例缩小。种子相同可以复算相同结果。</p>
     <p><strong>移动光屏</strong>沿光轴拖动紫框光屏，或用滑条、数字框调整距离。聚焦光屏后按左右键微调 1 mm，按住 Shift 微调 10 mm。“扩至 25 m”将总屏距量程增至 25 m。“回焦面”让光屏重新跟随焦距。</p>
     <p><strong>光屏边长</strong>拖动滑条设置 1–100 cm 的正方形光屏，步长 0.1 cm。手动边长保持不变，点“自动”恢复随距离调整。每次导出都以当前光屏尺寸取样。超出角谱计算窗口的部分补黑，不代表该处实测光强为零。</p>
-    <p><strong>透镜与光路</strong>反射光路展开示意，非等比例。实体透镜只输出 DOE，前距为 SLM 到透镜的距离，总屏距为前距加镜后距。数字透镜把负二次相位写入整屏，光屏距离从 SLM 起算。单元图均为基础 DOE。</p>
+    <p><strong>透镜与光路</strong>实体透镜模式不写入透镜相位。前距为 SLM 到透镜的距离，总屏距为前距加镜后距。数字透镜把负二次相位写入整屏，光屏距离从 SLM 起算。</p>
+    <p><strong>闪耀光栅</strong>水平叠加在整屏相位上，单元仍为基础 DOE。P4、P8、P16、P32 可选正反方向，周期越长，主像偏移越小。P2 是二值光栅，正负一级位于采样边界，光屏可能只显示部分图像。傅里叶页仅显示一个频谱周期。保存后不要重复加光栅。</p>
     <p><strong>预览与输出</strong>光屏光强按角谱法传播，每帧按峰值归一化。切换对数可看暗部。视场会随传播距离扩大。傅里叶页是原有的远场或焦面参考。导出全部包含线性光屏图和当前距离，保存相位只输出 1920 × 1080 相位图。</p>
     <p><strong>模型限制</strong>按均匀平面波、8 µm 点采样、理想薄透镜及正相位灰度计算。有限窗口可能截光，短焦或大偏轴时可能混叠。实际成像还受照明与 LUT 影响。</p>
     <div className="keys"><Keyboard size={18}/> Ctrl + O 导入　 Ctrl + Enter 生成　 Ctrl + S 保存</div>
@@ -144,7 +145,7 @@ function App(){
   const [opt,setOpt]=useState(defaultOptics)
   const [flight,setFlight]=useState(null),[flightId,setFlightId]=useState(0)
   const optical=settings(opt),optKey=JSON.stringify(optical)
-  const baseKey=JSON.stringify([optical.lens,optical.wavelength,optical.focal,optical.gap])
+  const baseKey=JSON.stringify([optical.lens,optical.wavelength,optical.focal,optical.gap,optical.blaze])
   const pendingLens=!!out&&out.optKey!==optKey
   const current=pendingLens?null:out
   useEffect(()=>{
@@ -275,9 +276,9 @@ function App(){
          aria-pressed={tab===i} onClick={()=>setTab(i)}><Icon/>{title}</button>)}</nav>
          <button className="icon" title={large?'退出放大 (Esc)':'放大预览区'} onClick={()=>setLarge(!large)}>{large?<Minimize2/>:<Maximize2/>}</button>
         </div>
-        <Viewer src={tab===0?out?.frame?.url:out?.[tabs[tab][0]]} tab={tab} n={input?.n} loading={generating} updating={pendingLens}
+        <Viewer src={tab===0?out?.frame?.url:out?.[tabs[tab][0]]} tab={tab} n={tab===3?out?.fourierGrid??input?.n:input?.n} loading={generating} updating={pendingLens}
           frame={out?.frame} logScale={opt.logScale} setLog={logScale=>setOpt(p=>({...p,logScale}))}/>
-        <div className="hint"><span>{tab===0?(out?.frame?.url?'角谱法 · '+(out.frame.width/10).toFixed(1)+' cm 光屏 · '+out.frame.gpu+' ms'+(out.frame.width>out.frame.span?' · 中央 '+(out.frame.span/10).toFixed(2)+' cm 外补黑':''):'拖动光屏查看不同位置的光强'):viewHint(opt,tab,input?.n,tabs[tab][3])}</span><span>{tab===0?'逐帧归一化':'滚轮缩放 · 拖动平移'}</span></div>
+        <div className="hint"><span>{tab===0?(out?.frame?.url?'角谱法 · '+(out.frame.width/10).toFixed(1)+' cm 光屏 · '+out.frame.gpu+' ms'+(opt.blaze===2?' · P2 双级预览受采样限制':'')+(out.frame.width>out.frame.span?' · 中央 '+(out.frame.span/10).toFixed(2)+' cm 外补黑':''):'拖动光屏查看不同位置的光强'):viewHint(opt,tab,input?.n,tabs[tab][3])}</span><span>{tab===0?'逐帧归一化':'滚轮缩放 · 拖动平移'}</span></div>
         <footer>
           <div className="status" role="status">
             {out?<SuccessMark key={out.runId}/>:generating?<LoaderCircle className="spin"/>:<SquareDashed/>}
